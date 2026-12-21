@@ -1,0 +1,49 @@
+name: Render Dancing Plague 10-second visual test
+on:
+  push:
+    paths:
+      - "projects/dancing-plague/test-10s.html"
+      - ".github/workflows/render-dancing-plague-test.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install Node and Chromium
+        run: |
+          npm install
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && python -m pip install numpy scipy pillow edge-tts
+      - name: Render 10-second vertical test with burned-in subtitles
+        env:
+          EXPLAINER_PYTHON: python
+        run: |
+          mkdir -p out
+          node core/build-film.mjs projects/dancing-plague/test-10s.html --aspect 9:16 --fps 30 --out out/dancing-plague-test-clean.mp4 --webp out/dancing-plague-test-preview.webp --poster out/dancing-plague-test-poster.webp
+          ffmpeg -y -i out/dancing-plague-test-clean.mp4 -vf "subtitles=out/dancing-plague-test-clean.srt:force_style='FontName=DejaVu Sans,FontSize=28,PrimaryColour=&H00FFFFFF,OutlineColour=&H0015100A,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginL=90,MarginR=90,MarginV=115'" -c:v libx264 -preset fast -crf 18 -c:a copy -movflags +faststart out/dancing-plague-10s-test.mp4
+          mv out/dancing-plague-test-clean.srt out/dancing-plague-10s-test.srt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dancing-plague-10s-test
+          path: |
+            out/dancing-plague-10s-test.mp4
+            out/dancing-plague-10s-test.srt
+            out/dancing-plague-test-preview.webp
+            out/dancing-plague-test-poster.webp
+          if-no-files-found: error
+          retention-days: 7
