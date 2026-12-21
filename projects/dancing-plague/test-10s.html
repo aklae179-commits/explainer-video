@@ -41,7 +41,16 @@ box(scene,mat("#69584a"),0,-.24,0,22,.45,30);
 for(let z=-13;z<14;z+=.62)for(let x=-10;x<11;x+=.74){const p=box(scene,mat((Math.floor(x*3+z*5)%3===0)?"#8c7968":"#796858"),x,-.005,z,.68,.07,.55);p.rotation.y=((Math.floor(x+z)%2)*.025)}
 // Historic half-timbered facades framing a deep street perspective.
 building(-5.6,-4,5.3,7,1);building(5.5,-5,5.2,7.8,2);building(-5.3,4,5,6.2,3);building(5.4,5,5.4,6.5,4);
-for(let i=0;i<8;i++){const x=-4.8+i*1.35;const lamp=group(scene,x,3.5,-1.5-(i%3)*2);box(lamp,dark,0,0,0,.09,.7,.09);box(lamp,mat("#c69b5b",.3),0,.43,0,.34,.34,.34);const light=new THREE.PointLight("#ffd79b",.45,4);light.position.set(0,.5,0);lamp.add(light)}
+// Grounded street lanterns: each post rises from a visible stone footing.
+for(const x of [-4.15,4.15])for(const z of [-4.8,2.8]){
+ const post=group(scene,x,0,z);
+ mesh(post,cyl,stone,0,.12,0,.19,.24,.19);
+ mesh(post,cyl,dark,0,1.35,0,.065,2.45,.065);
+ box(post,dark,0,2.55,0,.42,.10,.42);
+ box(post,mat("#c69b5b",.3),0,2.82,0,.32,.48,.32);
+ const cap=mesh(post,new THREE.ConeGeometry(.25,.22,4),dark,0,3.17,0);cap.rotation.y=PI/4;
+ const light=new THREE.PointLight("#ffd79b",.32,3.2);light.position.set(0,2.8,0);post.add(light);
+}
 // Distant cathedral silhouette, built from real 3D masonry and spires.
 const church=group(scene,0,0,-13);box(church,mat("#8b7764"),0,3.5,0,5.5,7,2.8);
 for(let i=-2;i<=2;i++){box(church,mat("#6d5a4b"),i*.82,3.4,1.45,.52,4.8,.22)}
@@ -109,9 +118,18 @@ crowdSpots.forEach(([x,z],i)=>{
 });
 // Barrels, market baskets, awnings and scattered street clutter add scale.
 for(let i=0;i<6;i++){const x=(i%2?1:-1)*(3.4+(i%3)*.55),z=-3+Math.floor(i/2)*4;mesh(scene,cyl,mat("#66442d"),x,.42,z,.43,.84,.43);for(let y of [.18,.65])mesh(scene,cyl,dark,x,y,z,.45,.055,.45)}
-for(let i=0;i<5;i++){const a=group(scene,-4+i*2,2.3,-2);box(a,[red,ochre,blue][i%3],0,0,0,1.8,.09,1.2)}
-const dust=[];
-for(let i=0;i<90;i++){const o=mesh(scene,sphere,mat("#e5cba3"),(rng()-.5)*14,rng()*5,-rng()*18,.018,.018,.018);dust.push(o)}
+// Market stalls sit at the street edges; every canopy has four visible supports and a counter.
+for(const [x,z,color] of [[-4.05,-1.7,red],[4.05,-1.7,blue]]){
+ const stall=group(scene,x,0,z);
+ for(const dx of [-.78,.78])for(const dz of [-.48,.48]){
+  mesh(stall,cyl,timber,dx,1.12,dz,.055,2.24,.055);
+  mesh(stall,cyl,mat("#806044"),dx,.12,dz,.10,.24,.10);
+ }
+ box(stall,color,0,2.28,0,1.85,.12,1.22);
+ box(stall,timber,0,.92,.0,1.72,.12,1.05);
+ box(stall,mat("#8d6949"),0,.70,0,1.82,.10,1.12);
+}
+// No decorative dust particles: keep the air and street visually clean.
 function animatePerson(p,t,phase,amount=1){
  const beat=t*TAU*1.05+phase,step=Math.sin(beat),lift=Math.max(0,Math.sin(beat*2));
  p.root.position.y=lift*.16*amount;
