@@ -1,63 +1,79 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dancing Plague — illustrated visual test</title><style>html,body{margin:0;background:#17110d;overflow:hidden}canvas{display:block}</style></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dancing Plague — 3D cinematic test</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;background:#10151b;overflow:hidden}</style></head><body>
 <script type="module">
+import * as THREE from "three";
 import { ExplainerStage } from "/core/runtime/stage.js";
-import { smoothstep } from "/core/runtime/motion.js";
-const D=10;
-const narration="In the summer of fifteen eighteen, a strange event was reported in Strasbourg. A woman began to dance. According to accounts from the time, she did not stop. Soon, others were said to be joining her.";
-const stage=new ExplainerStage({id:"dancing-plague-1518",title:"The Dancing Plague of 1518",bg:"#17110d",fps:30,duration:D,chapters:[{title:"A strange summer",start:0,end:10}],events:[{t:.2,sfx:"paper_flip",gain:.35},{t:4.5,sfx:"riser",gain:.25},{t:8.2,sfx:"sub_drop",gain:.25}]});
-stage.meta.bgm="docu_drone";stage.meta.narration=narration;stage.meta.lang="en";
-const {ctx}=stage;
-const ink="#241b16",paper="#e8d7b7",gold="#c29a61",rust="#873c2d";
-function path(points,fill,stroke=ink,width=2){ctx.beginPath();points(ctx);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineJoin="round";ctx.stroke()}}
-function line(x1,y1,x2,y2,color=ink,w=2,a=1){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore()}
-function ellipse(x,y,rx,ry,fill,stroke=ink,w=2){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
-function timberHouse(x,y,w,h,seed=0){ctx.save();ctx.translate(x,y);
-path(p=>{p.moveTo(0,h);p.lineTo(0,h*.18);p.lineTo(w*.5,0);p.lineTo(w,h*.18);p.lineTo(w,h);p.closePath()},"#a77b51");
-ctx.fillStyle="#6e4b34";ctx.fillRect(0,h*.2,w,h*.8);
-ctx.fillStyle="#c9a477";ctx.fillRect(w*.045,h*.22,w*.91,h*.76);
-for(let i=0;i<4;i++){const yy=h*(.25+i*.19);line(0,yy,w,yy,"#493226",Math.max(3,w*.012));}
-for(let i=0;i<5;i++){const xx=w*(.12+i*.19);line(xx,h*.2,xx,h,"#493226",Math.max(3,w*.012));}
-for(let r=0;r<3;r++)for(let c=0;c<3;c++){const xx=w*(.12+c*.29),yy=h*(.29+r*.2);ctx.fillStyle="#493a30";ctx.fillRect(xx,yy,w*.16,h*.13);ctx.fillStyle="#d8b879";ctx.fillRect(xx+w*.018,yy+h*.012,w*.124,h*.10);line(xx+w*.08,yy,xx+w*.08,yy+h*.12,"#59412c",2);line(xx,yy+h*.06,xx+w*.16,yy+h*.06,"#59412c",2);}
-ctx.fillStyle="#5b3928";ctx.fillRect(w*.38,h*.73,w*.24,h*.27);ellipse(w*.5,h*.73,w*.12,h*.06,"#3c2a20");
-for(let i=0;i<18;i++){let xx=(i*47+seed*31)%w;line(xx,h*.03,xx+w*.07,h*.17,"#65452f",2,.55)}
-ctx.restore()}
-function cathedral(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-path(p=>{p.moveTo(-95,390);p.lineTo(-95,90);p.lineTo(-63,90);p.lineTo(-63,20);p.lineTo(-42,20);p.lineTo(-42,-85);p.lineTo(-18,-52);p.lineTo(0,-205);p.lineTo(18,-52);p.lineTo(42,-85);p.lineTo(42,20);p.lineTo(63,20);p.lineTo(63,90);p.lineTo(95,90);p.lineTo(95,390);p.closePath()},"#87745e");
-for(let i=-2;i<=2;i++){path(p=>{p.moveTo(i*30,340);p.lineTo(i*30,270);p.quadraticCurveTo(i*30+18,235,i*30+30,270);p.lineTo(i*30+30,340)},"#392d25","#392d25",3)}
-for(let i=0;i<6;i++)line(-85,105+i*45,85,105+i*45,"#5d4a39",3,.6);
-ctx.restore()}
-function cobbles(t,W,H){ctx.fillStyle="#78604a";ctx.beginPath();ctx.moveTo(0,H*.66);ctx.lineTo(W,H*.66);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-const horizon=H*.66;for(let r=0;r<13;r++){const p=(r+1)/13,y=horizon+Math.pow(p,1.65)*H*.34;line(0,y,W,y,"#3e3027",1.5,.35);const step=80+p*120;for(let x=((r%2)*-step);x<W;x+=step){const half=step*.46*p;line(x,y,x+half,y+7*p,"#3e3027",1,.35)}}}
-function crowdFigure(x,y,s,phase,color){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(Math.sin(phase)*.035);ellipse(0,-58,14,17,"#b88e68");ellipse(0,-70,15,10,"#403027");path(p=>{p.moveTo(-13,-43);p.quadraticCurveTo(-25,-5,-24,18);p.quadraticCurveTo(0,31,24,18);p.quadraticCurveTo(24,-8,13,-43);p.closePath()},color);line(-11,-28,-24+Math.sin(phase)*7,-3,ink,5);line(11,-28,24+Math.cos(phase)*7,-4,ink,5);line(-9,17,-13+Math.sin(phase)*4,52,ink,6);line(9,17,14+Math.cos(phase)*4,52,ink,6);ctx.restore()}
-function dancer(t,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-const sway=Math.sin(t*3.1),lift=Math.sin(t*4.2);
-ctx.rotate(sway*.035);
-path(p=>{p.moveTo(-13,-54);p.quadraticCurveTo(-35,-13,-59,57);p.quadraticCurveTo(-69,78,-49,88);p.quadraticCurveTo(0,111,53,83);p.quadraticCurveTo(67,73,51,48);p.quadraticCurveTo(31,-12,13,-54);p.closePath()},"#914431");
-path(p=>{p.moveTo(-13,-54);p.quadraticCurveTo(-2,5,-49,87);p.quadraticCurveTo(0,105,53,83);p.quadraticCurveTo(13,20,13,-54);p.closePath()},"#a9503a",null);
-for(let i=0;i<5;i++)path(p=>{p.moveTo(-46+i*20,76);p.quadraticCurveTo(-18+i*15,90,-5+i*17,79)} ,null,"#d49a68",1.5);
-path(p=>{p.moveTo(-13,-52);p.quadraticCurveTo(-19,-74,-8,-86);p.quadraticCurveTo(7,-93,17,-76);p.lineTo(13,-52);p.closePath()},"#d5b28a");
-ellipse(2,-72,17,20,"#d6b28c");
-path(p=>{p.moveTo(-16,-77);p.quadraticCurveTo(-8,-106,15,-94);p.quadraticCurveTo(27,-82,18,-69);p.quadraticCurveTo(6,-85,-16,-77);p.closePath()},"#30241d");
-ellipse(2,-72,1.8,2,"#2b211b",null);line(9,-63,14,-62,"#704b37",1.5);
-const armL=-70+Math.sin(t*3.1)*13,armR=69+Math.cos(t*3.1)*12;
-line(-12,-44,armL,-95+lift*5, "#d4b18c",10);line(12,-44,armR,-91-lift*4,"#d4b18c",10);
-line(armL,-95+lift*5,armL+5,-107,"#d4b18c",7);line(armR,-91-lift*4,armR+5,-103,"#d4b18c",7);
-line(-16,83,-30+Math.sin(t*3)*12,133,"#4b3026",9);line(17,82,35+Math.cos(t*3)*12,126,"#4b3026",9);
-ellipse(-30+Math.sin(t*3)*12,137,17,6,"#34271f",null);ellipse(35+Math.cos(t*3)*12,130,17,6,"#34271f",null);
-ctx.restore()}
-function scene(t){const W=stage.W,H=stage.H;
-const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#7f7a70");sky.addColorStop(.42,"#c0a88a");sky.addColorStop(1,"#49382b");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.save();ctx.globalAlpha=.28;for(let i=0;i<9;i++){const x=(i*233+Math.sin(t*.12+i)*24)%W;ellipse(x,H*.22+(i%3)*65,90+i*7,30,"#e5d1ad",null)}ctx.restore();
-cathedral(W*.51,H*.19,.88);
-timberHouse(-W*.12,H*.27,W*.52,H*.48,1);timberHouse(W*.69,H*.24,W*.48,H*.52,3);
-cobbles(t,W,H);
-for(let i=0;i<14;i++){const x=(i*173+35)%W,y=H*(.65+(i%5)*.045),s=.32+(i%4)*.11;crowdFigure(x,y,s,t*.9+i,i%2?"#66503c":"#8b6548")}
-ctx.save();ctx.translate(Math.sin(t*.25)*5,0);dancer(t,W*.51,H*.67,1.52);ctx.restore();
-for(let i=0;i<45;i++){const x=(i*83+Math.sin(t*.4+i)*18)%W,y=(i*127+Math.cos(t*.3+i)*12)%H;ctx.fillStyle=i%2?"#f0d5a2":"#473326";ctx.globalAlpha=.12+(i%4)*.035;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
-const vignette=ctx.createRadialGradient(W/2,H*.48,H*.15,W/2,H*.48,H*.72);vignette.addColorStop(0,"#0000");vignette.addColorStop(1,"#170e0a99");ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+import { smoothstep, smootherstep, createRng } from "/core/runtime/motion.js";
+const D=10, PI=Math.PI, TAU=PI*2;
+const stage=new ExplainerStage({id:"dancing-plague-3d-test",title:"The Dancing Plague of 1518",duration:D,fps:30,bg:"#202c35",chapters:[{title:"Strasbourg, 1518",start:0,end:10}],events:[{t:.15,sfx:"paper_flip",gain:.25},{t:3.4,sfx:"riser",gain:.3},{t:7.7,sfx:"sub_drop",gain:.28}]});
+const cues=[[0,2.9,"In the summer of 1518, something strange happened."],[2.9,5.7,"A woman began dancing in the streets of Strasbourg."],[5.7,8.1,"And according to reports, she could not stop."],[8.1,10,"Soon, others were said to be joining her."]];
+stage.meta.narration=cues.map(x=>x[2]).join(" ");stage.meta.lang="en";
+stage.meta.captions=cues.map(([start,end,text])=>({start,end,text}));
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color("#b7a18a");scene.fog=new THREE.Fog("#b7a18a",17,43);
+const camera=new THREE.PerspectiveCamera(37,9/16,.1,100);
+const hemi=new THREE.HemisphereLight("#f6e7d0","#45352b",2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight("#ffe2b4",3.2);sun.position.set(-8,13,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;sun.shadow.bias=-.00025;scene.add(sun);
+const fill=new THREE.DirectionalLight("#9db8d0",1.0);fill.position.set(7,6,-8);scene.add(fill);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z), rng=createRng(1518);
+const mat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const stone=mat("#8d7967"), timber=mat("#4b3326"), plaster=mat("#d1b58e"), roof=mat("#55483d"), dark=mat("#30251e"), glass=mat("#6c7a78",.3), red=mat("#873b32"), redLight=mat("#a94d3b"), skin=mat("#d7ad88"), hair=mat("#38271f"), blue=mat("#405b70"), ochre=mat("#9b7147"), black=mat("#272522");
+const cube=new THREE.BoxGeometry(1,1,1), sphere=new THREE.SphereGeometry(1,24,16), cyl=new THREE.CylinderGeometry(1,1,1,12);
+function mesh(parent,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(parent,m,x,y,z,sx,sy,sz){return mesh(parent,cube,m,x,y,z,sx,sy,sz)}
+function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
+function building(x,z,w,h,seed){
+ const b=group(scene,x,0,z);box(b,plaster,0,h/2,0,w,h,w*.82);
+ box(b,timber,0,h*.91,0,w*1.06,.17,w*.9);
+ for(let j=0;j<4;j++)box(b,timber,0,h*(.18+j*.2),w*.416,w,.075,.09);
+ for(let i=0;i<5;i++){let xx=-w*.42+i*w*.21;box(b,timber,xx,h*.52,w*.418,.075,h*.68,.09)}
+ const roofG=new THREE.ConeGeometry(w*.76,w*.28,4);const r=mesh(b,roofG,0,0,0);r.position.set(0,h+.11,0);r.rotation.y=PI/4;r.scale.set(1,.8,1);
+ for(let floor=0;floor<3;floor++)for(let col=0;col<3;col++){const xx=(col-1)*w*.27, yy=h*(.28+floor*.2);box(b,dark,xx,yy,w*.424,w*.17,h*.105,.035);box(b,glass,xx,yy,w*.447,w*.125,h*.075,.018);box(b,timber,xx,yy,w*.018,.035,h*.13,.06);box(b,timber,xx,yy,w*.45,w*.18,.025,.05)}
+ box(b,dark,0,h*.15,w*.424,w*.2,h*.3,.05);
+ for(let i=0;i<8;i++){const xx=(rng()-.5)*w*.8;box(b,timber,xx,h+.15+(rng()*.12),0,.08,.3,.08)}
+ return b;
 }
-function title(t){const W=stage.W,H=stage.H;const a=1-smoothstep(7.7,9.1,t);ctx.save();ctx.globalAlpha=a;ctx.textAlign="center";ctx.shadowColor="#120b08";ctx.shadowBlur=16;ctx.fillStyle="#e8d4b1";ctx.font="600 27px Georgia";ctx.fillText("STRASBOURG · 1518",W/2,H*.105);ctx.fillStyle="#c48e5b";ctx.font="600 49px Georgia";ctx.fillText("THE DANCING PLAGUE",W/2,H*.15);ctx.restore()}
-function render(t){const W=stage.W,H=stage.H;ctx.save();const z=1.02+.065*smoothstep(0,10,t);ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2+Math.sin(t*.17)*9,-H/2+Math.cos(t*.13)*7);scene(t);ctx.restore();title(t)}
-stage.start((t)=>render(t));
+// Cobblestone street and stepped paving.
+box(scene,mat("#69584a"),0,-.24,0,22,.45,30);
+for(let z=-13;z<14;z+=.62)for(let x=-10;x<11;x+=.74){const p=box(scene,mat((Math.floor(x*3+z*5)%3===0)?"#8c7968":"#796858"),x,-.005,z,.68,.07,.55);p.rotation.y=((Math.floor(x+z)%2)*.025)}
+// Historic half-timbered facades framing a deep street perspective.
+building(-5.6,-4,5.3,7,1);building(5.5,-5,5.2,7.8,2);building(-5.3,4,5,6.2,3);building(5.4,5,5.4,6.5,4);
+for(let i=0;i<8;i++){const x=-4.8+i*1.35;const lamp=group(scene,x,3.5,-1.5-(i%3)*2);box(lamp,dark,0,0,0,.09,.7,.09);box(lamp,mat("#c69b5b",.3),0,.43,0,.34,.34,.34);const light=new THREE.PointLight("#ffd79b",.45,4);light.position.set(0,.5,0);lamp.add(light)}
+// Distant cathedral silhouette, built from real 3D masonry and spires.
+const church=group(scene,0,0,-13);box(church,mat("#8b7764"),0,3.5,0,5.5,7,2.8);
+for(let i=-2;i<=2;i++){box(church,mat("#6d5a4b"),i*.82,3.4,1.45,.52,4.8,.22)}
+box(church,mat("#7d6958"),0,7.6,0,6.3,.7,3.1);
+for(let i=0;i<5;i++){const sp=mesh(church,new THREE.ConeGeometry(.5-i*.055,2.5+i*.2,6),mat("#6d5a4b"),-2+i,8.9,0);sp.position.y=8.9}
+const tower=box(church,mat("#907a65"),0,10.1,0,1.3,5.3,1.3);const spire=mesh(church,new THREE.ConeGeometry(.9,4.4,8),roof,0,14,0);
+function makePerson(x,z,scale,coat,hero=false){
+ const root=group(scene,x,0,z);root.scale.setScalar(scale);
+ const torso=group(root,0,1.05,0);box(torso,coat,0,.35,0,.58,.83,.34);
+ const head=mesh(torso,sphere,skin,0,1.0,0,.31,.35,.3);
+ mesh(torso,sphere,hair,0,1.22,-.055,.32,.19,.31);
+ // Face details are deliberately simple, readable and rounded.
+ for(const ex of [-.115,.115])mesh(torso,sphere,black,ex,1.03,.265,.035,.045,.025);
+ box(torso,skin,0,.88,.29,.09,.035,.035);
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const arm=group(torso,side*.36,.62,0);arms.push(arm);mesh(arm,sphere,skin,side*.12,-.26,0,.14,.34,.14).rotation.z=side*.22;
+  const hand=mesh(arm,sphere,skin,side*.16,-.52,.015,.12,.12,.12);
+  const leg=group(root,side*.16,.7,0);legs.push(leg);box(leg,hero?dark:ochre,0,-.34,0,.2,.75,.23);mesh(leg,sphere,black,0,-.73,.12,.19,.1,.32);
+ }
+ if(hero){const sash=box(torso,mat("#d5b17a"),0,.28,.19,.11,.75,.025);sash.rotation.z=-.4}
+ return {root,torso,arms,legs,hero};
+}
+const hero=makePerson(-.45,.9,1.24,red,true), crowd=[];
+for(let i=0;i<15;i++){const side=i%2?1:-1;const p=makePerson(side*(1.8+(i%4)*.9),-1.5+Math.floor(i/2)*1.5,.72+(i%3)*.12,[blue,ochre,redLight,mat("#665044")][i%4]);crowd.push(p)}
+// Barrels, market baskets, awnings and scattered street clutter add scale.
+for(let i=0;i<6;i++){const x=(i%2?1:-1)*(3.4+(i%3)*.55),z=-3+Math.floor(i/2)*4;mesh(scene,cyl,mat("#66442d"),x,.42,z,.43,.84,.43);for(let y of [.18,.65])mesh(scene,cyl,dark,x,y,z,.45,.055,.45)}
+for(let i=0;i<5;i++){const a=group(scene,-4+i*2,2.3,-2);box(a,[red,ochre,blue][i%3],0,0,0,1.8,.09,1.2)}
+const dust=[];
+for(let i=0;i<90;i++){const o=mesh(scene,sphere,mat("#e5cba3"),(rng()-.5)*14,rng()*5,-rng()*18,.018,.018,.018);dust.push(o)}
+function animatePerson(p,t,phase,amount=1){const s=Math.sin(t*4.2+phase),c=Math.cos(t*3.7+phase);p.root.position.y=Math.abs(s)*.08*amount;p.root.rotation.y=Math.sin(t*1.4+phase)*.1*amount;p.torso.rotation.z=Math.sin(t*3+phase)*.08*amount;p.arms[0].rotation.z=-.55+s*.72*amount;p.arms[1].rotation.z=.55-c*.72*amount;p.legs[0].rotation.x=Math.sin(t*4+phase)*.42*amount;p.legs[1].rotation.x=-Math.sin(t*4+phase)*.42*amount}
+function cameraAt(t){let pos,target;if(t<3){pos=V(-7,5.2,9);target=V(0,2,-2)}else if(t<5.7){const u=smootherstep(3,5.7,t);pos=V(-4+u*3,3.6,6-u*2);target=V(-.2,1.5,-1)}else if(t<8.1){const u=smootherstep(5.7,8.1,t);pos=V(-1+u*1.6,3.2,5-u*2.5);target=V(0,1.4,-1)}else{const u=smootherstep(8.1,10,t);pos=V(.6+u*1.4,4.2,2-u*2);target=V(0,2,-3)}camera.position.copy(pos);camera.lookAt(target);camera.fov=t<3?39: t<5.7?35:33;camera.updateProjectionMatrix()}
+function render(t,st){if(renderer.domElement.width!==st.W||renderer.domElement.height!==st.H)renderer.setSize(st.W,st.H,false);camera.aspect=st.W/st.H;camera.updateProjectionMatrix();cameraAt(t);animatePerson(hero,t,0,1);crowd.forEach((p,i)=>animatePerson(p,t,i*.73,t>5.2?Math.min(1,(t-5.2)/2):.18));dust.forEach((o,i)=>{o.position.y=1.2+((t*.34+i*.17)%4);o.position.x=Math.sin(t*.3+i)*6});renderer.render(scene,camera);st.ctx.drawImage(renderer.domElement,0,0,st.W,st.H)}
+stage.start((t,st)=>render(t,st));
 </script></body></html>
