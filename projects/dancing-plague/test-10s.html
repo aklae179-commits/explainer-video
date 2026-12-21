@@ -1,112 +1,122 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dancing Plague — flat 2D character test</title>
-<style>html,body{margin:0;background:#d9c4a4;overflow:hidden}</style></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Dancing Plague — custom 3D cast test</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;background:#10151b;overflow:hidden}</style></head><body>
 <script type="module">
+import * as THREE from "three";
 import { ExplainerStage } from "/core/runtime/stage.js";
-const D=10, TAU=Math.PI*2;
-const stage=new ExplainerStage({id:"dancing-plague-flat-2d-test",title:"The Dancing Plague of 1518 — Flat 2D",duration:D,fps:30,bg:"#d9c4a4",chapters:[{title:"Strasbourg, 1518",start:0,end:10}],events:[{t:.15,sfx:"paper_flip",gain:.2},{t:3.4,sfx:"riser",gain:.22},{t:7.7,sfx:"sub_drop",gain:.18}]});
+import { smoothstep, smootherstep, createRng } from "/core/runtime/motion.js";
+const D=10, PI=Math.PI, TAU=PI*2;
+const stage=new ExplainerStage({id:"dancing-plague-custom-3d-test",title:"The Dancing Plague of 1518 — custom 3D cast",duration:D,fps:30,bg:"#202c35",chapters:[{title:"Strasbourg, 1518",start:0,end:10}],events:[{t:.15,sfx:"paper_flip",gain:.25},{t:3.4,sfx:"riser",gain:.3},{t:7.7,sfx:"sub_drop",gain:.28}]});
 const cues=[[0,2.9,"In the summer of 1518, something strange happened."],[2.9,5.7,"A woman began dancing in the streets of Strasbourg."],[5.7,8.1,"And according to reports, she could not stop."],[8.1,10,"Soon, others were said to be joining her."]];
-stage.meta.narration=cues.map(x=>x[2]).join(" ");stage.meta.lang="en";stage.meta.captions=cues.map(([start,end,text])=>({start,end,text}));
-const C={
- ink:"#352b29",paper:"#e8d5b5",plaster:"#d8bd96",plaster2:"#c9a984",wood:"#594033",wood2:"#79583f",
- roof:"#655047",street:"#927b65",stone:"#b49a7b",sky:"#d9c4a4",red:"#a9443c",blue:"#45677a",
- ochre:"#bd884b",green:"#65745b",cream:"#e6d5b7",skin1:"#efc39b",skin2:"#c98f6d",skin3:"#a96e53",
- hair1:"#382b27",hair2:"#6b4932",hair3:"#b17b45",hair4:"#292629"
-};
-const people=[
- {name:"Marta — lead dancer",x:270,y:638,s:1.12,coat:C.red,trim:"#e6c99b",skin:C.skin1,hair:C.hair1,style:"long",dress:true,apron:false,hat:false,beard:false,phase:0,build:1.03},
- {name:"Jakob — townsman",x:115,y:575,s:.76,coat:C.blue,trim:C.cream,skin:C.skin2,hair:C.hair2,style:"cap",dress:false,apron:false,hat:true,beard:true,phase:1.4,build:1.13},
- {name:"Elsa — market woman",x:415,y:566,s:.78,coat:C.green,trim:"#e5c89b",skin:C.skin1,hair:C.hair3,style:"bun",dress:true,apron:true,hat:false,beard:false,phase:2.3,build:.94},
- {name:"Peter — young villager",x:185,y:465,s:.65,coat:C.ochre,trim:"#f0dfc1",skin:C.skin3,hair:C.hair4,style:"short",dress:false,apron:false,hat:false,beard:false,phase:3.1,build:.88},
- {name:"Greta — older villager",x:365,y:445,s:.63,coat:"#805b51",trim:"#d8c39f",skin:C.skin2,hair:C.hair1,style:"kerchief",dress:true,apron:true,hat:true,beard:false,phase:4.2,build:1.08},
- {name:"Hans — broad-shouldered villager",x:85,y:380,s:.55,coat:"#59624e",trim:"#d8c39f",skin:C.skin1,hair:C.hair2,style:"hood",dress:false,apron:false,hat:true,beard:true,phase:5.0,build:1.22},
- {name:"Anna — young villager",x:445,y:350,s:.53,coat:"#8b5361",trim:C.cream,skin:C.skin3,hair:C.hair3,style:"braid",dress:true,apron:false,hat:false,beard:false,phase:5.7,build:.9}
-];
-function rounded(ctx,x,y,w,h,r,fill,stroke=C.ink,lw=5){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}}
-function line(ctx,x1,y1,x2,y2,color=C.ink,w=5){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap="round";ctx.stroke()}
-function ellipse(ctx,x,y,rx,ry,fill,stroke=C.ink,lw=4){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=lw;ctx.strokeStyle=stroke;ctx.stroke()}}
-function house(ctx,x,y,w,h,flip=false){
- ctx.save();ctx.translate(x,y);ctx.fillStyle=C.plaster;ctx.strokeStyle=C.ink;ctx.lineWidth=7;
- ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
- ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(w*.5,-h*.22);ctx.lineTo(w+20,0);ctx.closePath();ctx.fillStyle=C.roof;ctx.fill();ctx.stroke();
- for(let yy=h*.22;yy<h;yy+=h*.28){line(ctx,0,yy,w,yy,C.wood,7)}
- for(let xx=w*.22;xx<w;xx+=w*.28){line(ctx,xx,0,xx,h,C.wood,7)}
- for(let yy=h*.18;yy<h*.75;yy+=h*.28)for(let xx=w*.14;xx<w;xx+=w*.34){
-  rounded(ctx,xx,yy,w*.17,h*.14,3,"#52636a",C.wood,5);line(ctx,xx+w*.085,yy,xx+w*.085,yy+h*.14,C.wood,3);line(ctx,xx,yy+h*.07,xx+w*.17,yy+h*.07,C.wood,3);
+stage.meta.narration=cues.map(x=>x[2]).join(" ");stage.meta.lang="en";
+stage.meta.captions=cues.map(([start,end,text])=>({start,end,text}));
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color("#b7a18a");scene.fog=new THREE.Fog("#b7a18a",17,43);
+const camera=new THREE.PerspectiveCamera(37,9/16,.1,100);
+const hemi=new THREE.HemisphereLight("#f6e7d0","#45352b",2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight("#ffe2b4",3.2);sun.position.set(-8,13,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-16;sun.shadow.camera.right=16;sun.shadow.camera.top=16;sun.shadow.camera.bottom=-16;sun.shadow.bias=-.00025;scene.add(sun);
+const fill=new THREE.DirectionalLight("#9db8d0",1.0);fill.position.set(7,6,-8);scene.add(fill);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z), rng=createRng(1518);
+const mat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const stone=mat("#8d7967"), timber=mat("#4b3326"), plaster=mat("#d1b58e"), roof=mat("#55483d"), dark=mat("#30251e"), glass=mat("#6c7a78",.3), red=mat("#873b32"), redLight=mat("#a94d3b"), skin=mat("#d7ad88"), hair=mat("#38271f"), blue=mat("#405b70"), ochre=mat("#9b7147"), black=mat("#272522");
+const cube=new THREE.BoxGeometry(1,1,1), sphere=new THREE.SphereGeometry(1,24,16), cyl=new THREE.CylinderGeometry(1,1,1,12);
+function mesh(parent,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(parent,m,x,y,z,sx,sy,sz){return mesh(parent,cube,m,x,y,z,sx,sy,sz)}
+function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
+function building(x,z,w,h,seed){
+ const b=group(scene,x,0,z);box(b,plaster,0,h/2,0,w,h,w*.82);
+ box(b,timber,0,h*.91,0,w*1.06,.17,w*.9);
+ for(let j=0;j<4;j++)box(b,timber,0,h*(.18+j*.2),w*.416,w,.075,.09);
+ for(let i=0;i<5;i++){let xx=-w*.42+i*w*.21;box(b,timber,xx,h*.52,w*.418,.075,h*.68,.09)}
+ const roofG=new THREE.ConeGeometry(w*.76,w*.28,4);const r=mesh(b,roofG,roof,0,0,0);r.position.set(0,h+.11,0);r.rotation.y=PI/4;r.scale.set(1,.8,1);
+ for(let floor=0;floor<3;floor++)for(let col=0;col<3;col++){const xx=(col-1)*w*.27, yy=h*(.28+floor*.2);box(b,dark,xx,yy,w*.424,w*.17,h*.105,.035);box(b,glass,xx,yy,w*.447,w*.125,h*.075,.018);box(b,timber,xx,yy,w*.018,.035,h*.13,.06);box(b,timber,xx,yy,w*.45,w*.18,.025,.05)}
+ box(b,dark,0,h*.15,w*.424,w*.2,h*.3,.05);
+ for(let i=0;i<8;i++){const xx=(rng()-.5)*w*.8;box(b,timber,xx,h+.15+(rng()*.12),0,.08,.3,.08)}
+ return b;
+}
+// Cobblestone street and stepped paving.
+box(scene,mat("#69584a"),0,-.24,0,22,.45,30);
+for(let z=-13;z<14;z+=.62)for(let x=-10;x<11;x+=.74){const p=box(scene,mat((Math.floor(x*3+z*5)%3===0)?"#8c7968":"#796858"),x,-.005,z,.68,.07,.55);p.rotation.y=((Math.floor(x+z)%2)*.025)}
+// Historic half-timbered facades framing a deep street perspective.
+building(-5.6,-4,5.3,7,1);building(5.5,-5,5.2,7.8,2);building(-5.3,4,5,6.2,3);building(5.4,5,5.4,6.5,4);
+// No suspended lamps or floating decorations.\n// Distant cathedral silhouette, built from real 3D masonry and spires.
+const church=group(scene,0,0,-13);box(church,mat("#8b7764"),0,3.5,0,5.5,7,2.8);
+for(let i=-2;i<=2;i++){box(church,mat("#6d5a4b"),i*.82,3.4,1.45,.52,4.8,.22)}
+box(church,mat("#7d6958"),0,7.6,0,6.3,.7,3.1);
+for(let i=0;i<5;i++){const sp=mesh(church,new THREE.ConeGeometry(.5-i*.055,2.5+i*.2,6),mat("#6d5a4b"),-2+i,8.9,0);sp.position.y=8.9}
+const tower=box(church,mat("#907a65"),0,10.1,0,1.3,5.3,1.3);const spire=mesh(church,new THREE.ConeGeometry(.9,4.4,8),roof,0,14,0);
+function makePerson(x,z,scale,coat,hero=false,v={}){
+ const root=group(scene,x,0,z);root.scale.setScalar(scale);root.userData.baseX=x;root.userData.baseZ=z;
+ const skinMat=mat(v.skin||"#d7ad88"),hairMat=mat(v.hair||"#38271f"),trimMat=mat(v.trim||"#e0c9a3");
+ const torso=group(root,0,1.02,0);torso.scale.x=v.body||1;
+ const robeGeo=new THREE.LatheGeometry(v.dress?[new THREE.Vector2(.17,-.62),new THREE.Vector2(.23,-.5),new THREE.Vector2(.34,-.12),new THREE.Vector2(.31,.24),new THREE.Vector2(.24,.58),new THREE.Vector2(.18,.67)]:[new THREE.Vector2(.18,-.62),new THREE.Vector2(.23,-.5),new THREE.Vector2(.28,-.12),new THREE.Vector2(.26,.24),new THREE.Vector2(.22,.58),new THREE.Vector2(.18,.67)],24);
+ mesh(torso,robeGeo,coat,0,.22,0);mesh(torso,sphere,coat,0,.48,-.015,.275,.28,.235);mesh(torso,cyl,skinMat,0,.79,0,.105,.2,.105);
+ mesh(torso,sphere,skinMat,0,1.02,.015,.31*(v.head||1),.355*(v.head||1),.29*(v.head||1));
+ const hairStyle=v.hairStyle||"short";mesh(torso,sphere,hairMat,0,1.255,-.045,.32,.18,.31);
+ if(hairStyle==="long"||hairStyle==="braid"){for(const side of [-1,1])mesh(torso,sphere,hairMat,side*.255,1.02,-.01,.09,.34,.14)}
+ else if(hairStyle==="bun")mesh(torso,sphere,hairMat,.27,1.23,-.02,.13,.13,.13);
+ else if(hairStyle==="cap")mesh(torso,sphere,mat(v.hat||"#6a4934"),0,1.29,-.015,.34,.14,.31);
+ else if(hairStyle==="hood")mesh(torso,sphere,mat(v.hat||"#59624e"),0,1.23,-.09,.36,.27,.32);
+ else if(hairStyle==="kerchief")mesh(torso,sphere,mat(v.hat||"#c5a77f"),0,1.27,-.02,.35,.13,.32);
+ for(const side of [-1,1]){
+  mesh(torso,sphere,hairMat,side*.275,1.07,-.005,.08,.2,.12);mesh(torso,sphere,skinMat,side*.315,1.02,.015,.055,.085,.07);
+  mesh(torso,sphere,mat("#f4e9d9"),side*.115,1.065,.276,.062,.072,.027);mesh(torso,sphere,mat("#49372d"),side*.115,1.065,.3,.031,.043,.014);mesh(torso,sphere,black,side*.115,1.065,.313,.015,.027,.009);
+  const brow=mesh(torso,cube,hairMat,side*.115,1.155,.27,.12,.028,.035);brow.rotation.z=side*.1;
  }
- rounded(ctx,w*.39,h*.68,w*.22,h*.32,5,C.wood,C.ink,5);
- ctx.restore();
+ mesh(torso,sphere,skinMat,0,1.005,.305,.052,.075,.07);mesh(torso,cube,mat("#70443b"),0,.91,.285,.105,.018,.018);
+ if(v.beard)mesh(torso,sphere,hairMat,0,.84,.18,.22,.19,.16);
+ mesh(torso,new THREE.TorusGeometry(.145,.035,8,20),trimMat,0,.785,0);box(torso,trimMat,0,.42,.236,.035,.38,.025);
+ mesh(torso,cyl,mat("#49352a"),0,-.08,0,.255,.045,.255);mesh(torso,sphere,mat("#c49b5d",.3),0,-.08,.265,.065,.055,.025);
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  mesh(torso,sphere,coat,side*.275,.61,0,.18,.19,.18);const arm=group(torso,side*.34,.62,0);arms.push(arm);
+  const sleeve=mesh(arm,new THREE.CapsuleGeometry(.12,.32,6,12),coat,side*.065,-.19,0);sleeve.rotation.z=side*.1;
+  mesh(arm,cyl,trimMat,side*.12,-.39,0,.12,.07,.12);mesh(arm,sphere,skinMat,side*.13,-.49,.035,.105,.12,.09);
+  for(let finger=0;finger<3;finger++)mesh(arm,new THREE.CapsuleGeometry(.022,.075,3,6),skinMat,side*.13+(finger-1)*.045,-.585,.065);
+  const leg=group(root,side*.14,.56,0);legs.push(leg);mesh(leg,new THREE.CapsuleGeometry(.105,.42,6,12),v.trousers?mat(v.trousers):ochre,0,-.27,0);
+  const boot=mesh(leg,sphere,black,0,-.55,.12,.15,.085,.25);boot.rotation.x=-.08;
+ }
+ if(v.apron)mesh(torso,cube,mat("#d9c49f"),0,.02,.242,.27,.55,.035);
+ if(hero){const sash=mesh(torso,new THREE.CapsuleGeometry(.045,.72,5,10),trimMat,-.015,.28,.255);sash.rotation.z=-.42;sash.rotation.x=.18;mesh(torso,sphere,coat,0,.62,-.02,.33,.13,.22)}
+ return {root,torso,arms,legs,hero};
 }
-function background(ctx,t){
- ctx.fillStyle=C.sky;ctx.fillRect(0,0,540,960);
- // Warm, quiet sky and distant Strasbourg rooftops.
- ctx.fillStyle="#c4ad8d";ctx.beginPath();ctx.moveTo(0,390);ctx.lineTo(0,300);ctx.lineTo(55,300);ctx.lineTo(80,265);ctx.lineTo(112,300);ctx.lineTo(150,300);ctx.lineTo(180,250);ctx.lineTo(215,300);ctx.lineTo(540,300);ctx.lineTo(540,420);ctx.closePath();ctx.fill();
- house(ctx,-42,240,185,360);house(ctx,397,220,190,380);
- // Cathedral silhouette sits behind the street, with grounded masonry and spire.
- ctx.fillStyle="#887866";ctx.strokeStyle=C.ink;ctx.lineWidth=6;ctx.fillRect(204,245,132,190);ctx.strokeRect(204,245,132,190);
- ctx.beginPath();ctx.moveTo(190,245);ctx.lineTo(270,168);ctx.lineTo(350,245);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillRect(240,135,60,115);ctx.strokeRect(240,135,60,115);ctx.beginPath();ctx.moveTo(232,135);ctx.lineTo(270,65);ctx.lineTo(308,135);ctx.closePath();ctx.fill();ctx.stroke();
- // Street plane and perspective paving.
- ctx.fillStyle=C.street;ctx.fillRect(0,580,540,380);
- for(let y=610;y<960;y+=42){line(ctx,0,y,540,y,"#6e5b4b",3)}
- for(let x=-150;x<700;x+=90){line(ctx,270,580,x,960,"#6e5b4b",3)}
- // Grounded shop counters and barrels; nothing is suspended in the air.
- rounded(ctx,12,535,100,62,5,"#8c694a",C.ink,6);line(ctx,22,600,22,655,C.wood,8);line(ctx,102,600,102,655,C.wood,8);
- rounded(ctx,425,532,100,65,5,"#8c694a",C.ink,6);line(ctx,438,598,438,655,C.wood,8);line(ctx,512,598,512,655,C.wood,8);
- for(const [x,y] of [[130,690],[425,710]]){rounded(ctx,x,y,48,66,8,"#80563b",C.ink,5);line(ctx,x+3,y+20,x+45,y+20,"#4e382b",4);line(ctx,x+3,y+49,x+45,y+49,"#4e382b",4)}
+const cast=[
+ {name:"Marta",x:-.42,z:1,scale:1.18,coat:red,skin:"#e5b38f",hair:"#30211e",hairStyle:"long",dress:true,trim:"#e4c38c",body:1,head:1.04},
+ {name:"Jakob",x:-1.65,z:-4.2,scale:.78,coat:blue,skin:"#b97d5d",hair:"#4b3024",hairStyle:"cap",hat:"#5b4939",beard:true,trim:"#d9c39c",body:1.14},
+ {name:"Elsa",x:1.55,z:-3.9,scale:.8,coat:mat("#64785d"),skin:"#edc29e",hair:"#8b5730",hairStyle:"bun",dress:true,apron:true,trim:"#e3c99d",body:.94},
+ {name:"Peter",x:-.95,z:-2,scale:.7,coat:ochre,skin:"#a96e53",hair:"#272321",hairStyle:"short",trim:"#ead7b9",body:.88,head:.94},
+ {name:"Greta",x:1.05,z:-1.5,scale:.72,coat:mat("#805b51"),skin:"#c98f6d",hair:"#3b2a24",hairStyle:"kerchief",hat:"#c5a77f",dress:true,apron:true,trim:"#d8c39f",body:1.08},
+ {name:"Hans",x:-1.5,z:3,scale:.68,coat:mat("#59624e"),skin:"#e1b38e",hair:"#5b3d2b",hairStyle:"hood",hat:"#59624e",beard:true,trim:"#d8c39f",body:1.2},
+ {name:"Anna",x:1.45,z:3.25,scale:.66,coat:mat("#8b5361"),skin:"#bd805f",hair:"#a66b39",hairStyle:"braid",dress:true,trim:"#e7d6ba",body:.9}
+];
+const hero=makePerson(cast[0].x,cast[0].z,cast[0].scale,cast[0].coat,true,cast[0]),crowd=[];
+cast.slice(1).forEach(v=>crowd.push(makePerson(v.x,v.z,v.scale,v.coat,false,v)));
+for(let i=0;i<2;i++){const x=i===0?-4:4,aw=group(scene,x,2.35,-1.8);box(aw,[red,ochre][i],0,0,0,2.1,.12,1.45);for(const sx of [-.92,.92]){box(aw,timber,sx,-1.15,.55,.11,2.3,.11);box(aw,timber,sx,-1.15,-.55,.11,2.3,.11)}box(aw,timber,0,-2.25,0,2.15,.12,1.5)}
+function animatePerson(p,t,phase,amount=1){
+ const beat=t*TAU*1.05+phase,step=Math.sin(beat),lift=Math.max(0,Math.sin(beat*2));
+ p.root.position.y=lift*.16*amount;
+ p.root.position.x=p.root.userData.baseX+Math.sin(t*1.35+phase)*.12*amount;
+ p.root.position.z=p.root.userData.baseZ+Math.cos(t*1.8+phase)*.10*amount;
+ p.root.rotation.y=Math.sin(t*1.2+phase)*(.22+amount*.42)+Math.sin(beat)*.12*amount;
+ p.torso.rotation.z=Math.sin(beat)*.2*amount;
+ p.torso.rotation.x=Math.cos(beat*.5)*.12*amount;
+ p.arms[0].rotation.z=-.55+Math.sin(beat+1.1)*1.2*amount;
+ p.arms[1].rotation.z=.55-Math.sin(beat-1.1)*1.2*amount;
+ p.arms[0].rotation.x=Math.sin(beat*.8+phase)*.5*amount;
+ p.arms[1].rotation.x=-Math.cos(beat*.8+phase)*.5*amount;
+ p.legs[0].rotation.x=Math.sin(beat)*.72*amount;
+ p.legs[1].rotation.x=-Math.sin(beat)*.72*amount;
 }
-function person(ctx,p,t,idx){
- const beat=t*6.4+p.phase, sway=Math.sin(beat), bounce=Math.max(0,Math.sin(beat*2))*.035;
- const x=p.x+Math.sin(beat*.7)*5, y=p.y-bounce*100*p.s;
- ctx.save();ctx.translate(x,y);ctx.scale(p.s,p.s);
- const headY=-150, bodyW=40*p.build;
- // Ground shadow stays directly beneath feet.
- ellipse(ctx,0,3,43*p.build,9,"rgba(45,35,29,.22)",null);
- // Legs and period-appropriate ankle boots.
- const step=Math.sin(beat)*12;
- line(ctx,-15, -48,-17+step,-5,C.ink,13);line(ctx,15,-48,17-step,-5,C.ink,13);
- line(ctx,-17+step,-5,-31+step,-2,C.ink,13);line(ctx,17-step,-5,31-step,-2,C.ink,13);
- line(ctx,-17+step,-5,-31+step,-2,"#49362e",9);line(ctx,17-step,-5,31-step,-2,"#49362e",9);
- // Arms rotate from shoulders, with hands connected to sleeves.
- ctx.save();ctx.translate(-bodyW,-112);ctx.rotate(-.55+sway*.7);line(ctx,0,0,-4,72,p.coat,25);ellipse(ctx,-4,77,10,12,p.skin,C.ink,4);ctx.restore();
- ctx.save();ctx.translate(bodyW,-112);ctx.rotate(.55-sway*.75);line(ctx,0,0,5,72,p.coat,25);ellipse(ctx,5,77,10,12,p.skin,C.ink,4);ctx.restore();
- // Tunic or dress silhouette, layered trim and apron.
- ctx.beginPath();
- if(p.dress){ctx.moveTo(-31,-128);ctx.lineTo(31,-128);ctx.lineTo(57,-45);ctx.quadraticCurveTo(0,-32,-57,-45);ctx.closePath()}
- else{ctx.moveTo(-34,-128);ctx.lineTo(34,-128);ctx.lineTo(43,-47);ctx.lineTo(-43,-47);ctx.closePath()}
- ctx.fillStyle=p.coat;ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=C.ink;ctx.stroke();
- line(ctx,-34,-52,34,-52,p.trim,5);
- if(p.apron){rounded(ctx,-24,-111,48,64,5,"#d9c49f",C.ink,4);line(ctx,-22,-107,22,-107,"#927a5e",3)}
- // Belt and collar.
- line(ctx,-31,-95,31,-95,"#50392d",8);rounded(ctx,-5,-101,10,12,2,"#d7b66f",C.ink,2);
- line(ctx,-12,-127,0,-116, p.trim,5);line(ctx,12,-127,0,-116,p.trim,5);
- // Neck and face.
- rounded(ctx,-10,-150,20,25,5,p.skin,C.ink,4);
- ellipse(ctx,0,headY,29,34,p.skin,C.ink,5);
- // Hair silhouettes vary by named character.
- if(p.style==="long"||p.style==="braid"){ellipse(ctx,0,-178,31,15,p.hair,C.ink,4);rounded(ctx,-31,-174,12,62,6,p.hair,C.ink,3);rounded(ctx,19,-174,12,62,6,p.hair,C.ink,3)}
- else if(p.style==="bun"){ellipse(ctx,0,-178,30,14,p.hair,C.ink,4);ellipse(ctx,25,-182,12,12,p.hair,C.ink,3)}
- else if(p.style==="short"){ellipse(ctx,0,-179,30,14,p.hair,C.ink,4)}
- else{ellipse(ctx,0,-179,31,15,p.hair,C.ink,4)}
- if(p.hat){rounded(ctx,-33,-191,66,13,5,p.style==="kerchief"?"#c5a77f":"#6b4c37",C.ink,4);if(p.style!=="kerchief")rounded(ctx,-21,-210,42,22,8,"#6b4c37",C.ink,4)}
- // Face: brows, eyes, nose, mouth and optional beard.
- ellipse(ctx,-10,-153,3.5,4,C.ink,null);ellipse(ctx,10,-153,3.5,4,C.ink,null);
- line(ctx,-16,-162,-7,-164,p.hair,3);line(ctx,7,-164,16,-162,p.hair,3);
- line(ctx,0,-151,0,-141,p.skin,3);line(ctx,-6,-135,6,-135,"#874f46",3);
- if(p.beard){ellipse(ctx,0,-126,19,12,p.hair,C.ink,3)}
- if(p.style==="braid"){line(ctx,25,-169,38,-111,p.hair,7);ellipse(ctx,38,-108,7,10,p.hair,C.ink,2)}
- ctx.restore();
+function cameraAt(t){
+ let pos,target;
+ if(t<3){pos=V(-8,6.2,16);target=V(0,2,-2)}
+ else if(t<5.7){const u=smootherstep(3,5.7,t);pos=V(-7+u*2,5.5,15-u*1.2);target=V(-.2,1.7,-1)}
+ else if(t<8.1){const u=smootherstep(5.7,8.1,t);pos=V(-5+u*2,5.2,14-u*1.0);target=V(0,1.7,-1)}
+ else{const u=smootherstep(8.1,10,t);pos=V(-3+u*3,5.8,13-u*.5);target=V(0,2,-3)}
+ camera.position.copy(pos);camera.lookAt(target);camera.fov=47;camera.updateProjectionMatrix()
 }
-function draw(t,st){
- const ctx=st.ctx,W=st.W,H=st.H;ctx.save();ctx.clearRect(0,0,W,H);
- const scale=Math.min(W/540,H/960);ctx.translate((W-540*scale)/2,(H-960*scale)/2);ctx.scale(scale,scale);
- background(ctx,t);
- // Gentle camera push-in across the ten-second shot.
- const zoom=1+Math.max(0,Math.min(1,t/10))*.045;ctx.translate(270,480);ctx.scale(zoom,zoom);ctx.translate(-270,-480);
- people.slice(1).sort((a,b)=>a.y-b.y).forEach((p,i)=>person(ctx,p,t,i+1));person(ctx,people[0],t,0);
- // Subtle frame vignette, no particles, no floating props.
- const g=ctx.createLinearGradient(0,0,0,960);g.addColorStop(0,"rgba(44,33,27,.08)");g.addColorStop(.25,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(39,29,23,.12)");ctx.fillStyle=g;ctx.fillRect(0,0,540,960);
- ctx.restore();
-}
-stage.start((t,st)=>draw(t,st));
+function render(t,st){if(renderer.domElement.width!==st.W||renderer.domElement.height!==st.H)renderer.setSize(st.W,st.H,false);camera.aspect=st.W/st.H;camera.updateProjectionMatrix();cameraAt(t);animatePerson(hero,t,0,1);crowd.forEach((p,i)=>animatePerson(p,t,i*.73,t>5.2?Math.min(1,(t-5.2)/2):.18));renderer.render(scene,camera);st.ctx.drawImage(renderer.domElement,0,0,st.W,st.H)}
+stage.start((t,st)=>render(t,st));
 </script></body></html>
