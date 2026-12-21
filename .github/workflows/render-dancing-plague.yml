@@ -1,5 +1,9 @@
 name: Render Dancing Plague mystery
 on:
+  push:
+    paths:
+      - "projects/dancing-plague/index.html"
+      - ".github/workflows/render-dancing-plague.yml"
   workflow_dispatch:
 permissions:
   contents: read
