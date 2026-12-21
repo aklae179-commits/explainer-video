@@ -27,7 +27,7 @@ const scenes=[];
 function clearScene(){for(let i=scene.children.length-1;i>=0;i--){let o=scene.children[i];if(o!==key&&o!==rim&&!(o.isLight&&o===undefined))scene.remove(o)}}
 function titleText(ctx,t,label,num){ctx.save();ctx.textAlign="center";ctx.fillStyle="rgba(7,12,24,.62)";ctx.fillRect(70,75,940,170);ctx.font="700 26px Arial";ctx.fillStyle="#ffd16b";ctx.fillText("UNBELIEVABLE FACT  "+num,540,125);ctx.font="800 55px Arial";ctx.fillStyle="#ffffff";ctx.fillText(label,540,195);ctx.restore()}
 function makeVenus(){let g=grp();ball(g,M.venus,0,0,-5,2.35);for(let i=0;i<12;i++){let a=i*Math.PI/6;let cloud=ball(g,M.cloud,Math.cos(a)*2.1,Math.sin(a*2)*.55-0.15,-5+Math.sin(a)*.7,.35,.12,.3);cloud.rotation.z=a}
-let orbit=ring(g,M.gold,4,.025,0,0,-5);orbit.rotation.x=1.05;ball(g,M.sun,-5,2,-5,1.05);let earth=ball(g,M.blue,4,-1,-5,.5);return {g,earth,orbit}}
+let orbit=ring(g,M.gold,4,.025,0,0,-5);orbit.rotation.x=1.05;ball(g,M.sun,-5,2,-5,1.05);let earth=ball(g,M.blue,4,-1,-5,.5);return g}
 function makeOctopus(){let g=grp();ball(g,M.purple,0,.1,-5,1.15,.9,.9);ball(g,M.pink,0,.78,-4.25,.66,.47,.55);
 for(let i=0;i<8;i++){let a=i*Math.PI/4;let pts=[];for(let j=0;j<=20;j++){let u=j/20;pts.push(new THREE.Vector3(Math.cos(a)*(.55+2.1*u),-.35-.9*Math.sin(u*Math.PI)+.22*Math.sin(u*8+a),-5+Math.sin(a)*(.5+u*.5)))}let curve=new THREE.CatmullRomCurve3(pts);let arm=new THREE.Mesh(new THREE.TubeGeometry(curve,36,.105,10,false),M.purple);g.add(arm);for(let j=3;j<18;j+=3){let p=curve.getPoint(j/20);let sucker=ball(g,M.cream,p.x,p.y-.09,p.z,.09,.035,.09)}}
 for(let s of [-1,1]){ball(g,M.white,s*.28,.85,-3.75,.19);ball(g,M.dark,s*.28,.85,-3.57,.085)}return g}
@@ -47,7 +47,7 @@ if(n===3){p=new THREE.Vector3(-.5,2.4,8.5);target.set(0,0,-5)}
 if(n===4){p=new THREE.Vector3(0,1.6,8);target.set(0,0,-5)}
 let drift=Math.sin(local*.24)*.18;p.x+=drift;p.y+=Math.sin(local*.18)*.1;camera.position.copy(p);camera.lookAt(target);return {n,local}}
 function render(t,st){if(renderer.domElement.width!==st.W||renderer.domElement.height!==st.H)renderer.setSize(st.W,st.H,false);camera.aspect=st.W/st.H;camera.updateProjectionMatrix();let {n,local}=cameraFor(t);
-factObjects.forEach((o,i)=>{o.visible=i===n;if(i===n){o.rotation.y=Math.sin(local*.35)*.18;if(i===0){o.rotation.y=local*.22;factObjects[0].children[1].rotation.z=local*.6}if(i===1){o.rotation.y=Math.sin(local*.4)*.2}if(i===3){o.position.y=Math.sin(local*.8)*.16}}});
+factObjects.forEach((o,i)=>{o.visible=i===n;if(i===n){o.rotation.y=Math.sin(local*.35)*.18;if(i===0){o.rotation.y=local*.22;factObjects[0].rotation.z=Math.sin(local*.6)*.035}if(i===1){o.rotation.y=Math.sin(local*.4)*.2}if(i===3){o.position.y=Math.sin(local*.8)*.16}}});
 renderer.render(scene,camera);st.ctx.drawImage(renderer.domElement,0,0,st.W,st.H);
 if(t<1.2){st.ctx.fillStyle="rgba(5,10,22,.45)";st.ctx.fillRect(0,0,st.W,st.H);st.ctx.textAlign="center";st.ctx.fillStyle="#ffd16b";st.ctx.font="800 66px Arial";st.ctx.fillText("5 FACTS",st.W/2,st.H*.43);st.ctx.fillStyle="#fff";st.ctx.font="800 54px Arial";st.ctx.fillText("THAT SOUND FAKE",st.W/2,st.H*.48)}
 else{let labels=["A DAY LONGER THAN A YEAR","THREE HEARTS. BLUE BLOOD.","CUBE-SHAPED POOP","SHARKS BEFORE TREES","BANANAS ARE BERRIES"];let ctx=st.ctx;ctx.save();ctx.textAlign="center";ctx.fillStyle="rgba(5,10,22,.64)";ctx.fillRect(35,st.H*.09,st.W-70,125);ctx.font="700 22px Arial";ctx.fillStyle="#ffd16b";ctx.fillText("FACT "+(n+1)+" OF 5",st.W/2,st.H*.09+37);ctx.font="800 36px Arial";ctx.fillStyle="#fff";ctx.fillText(labels[n],st.W/2,st.H*.09+88);ctx.restore()}
