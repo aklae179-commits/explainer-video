@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Mary Celeste — An Unsolved Mystery</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;background:#101010;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { smoothstep,lerp,withAlpha,createRng } from "/core/runtime/motion.js";
+const D=60, cuts=[0,6,12,19,26,34,42,50,60];
+const narration="Imagine finding a ship drifting alone in the Atlantic. Its sails are still raised. Its cargo is untouched. But every person on board has vanished. On December fifth, eighteen seventy-two, the Mary Celeste was discovered abandoned near the Azores by the crew of another ship. It was still afloat and capable of sailing. Food and water remained. But the captain, his wife, their young daughter, and seven crew members were gone. The ship's small lifeboat was missing. There was no confirmed account of what happened, and no definitive evidence explaining why everyone left. One theory suggests the crew feared an explosion from alcohol vapors in the hold. Another suggests worsening weather or a navigational emergency led them to abandon ship temporarily. But none of these theories has been proven. The Mary Celeste continued its journey into history, carrying a mystery no one could solve. More than a century later, the question remains: why would an entire crew leave a seaworthy ship?";
+const stage=new ExplainerStage({id:"mary-celeste",title:"The Mary Celeste — The Ship Without a Crew",bg:"#101010",fps:30,duration:D,chapters:["The discovery","A ship without people","The missing crew","The lifeboat","Theories","No answer","The mystery remains"].map((title,i)=>({title,start:cuts[i],end:cuts[i+1]})),events:[{t:0.4,sfx:"paper_flip",gain:.55},{t:6.2,sfx:"sub_drop",gain:.48},{t:19.4,sfx:"marker",gain:.42},{t:27.5,sfx:"radar_ping",gain:.4},{t:35.4,sfx:"riser",gain:.42},{t:49.5,sfx:"shutter",gain:.48}]});
+stage.meta.bgm="docu_drone";stage.meta.narration=narration;stage.meta.lang="en";
+const {ctx}=stage, ink="#101010",paper="#EAE9E5",red="#D83D43",gold="#C7AD79",blue="#98B7BA";
+const mono='"Courier New",monospace',serif='Georgia,serif',sans='"Helvetica Neue",Arial,sans-serif';
+const rng=createRng(1872);
+function text(s,x,y,size,w,o={}){stage.drawText(s,x,y,{family:mono,size,maxWidth:w,color:paper,baseline:"middle",...o});}
+function line(x1,y1,x2,y2,c,a=1,width=2){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+function sea(t,top){const {W,H}=stage;const y=top??H*.64;ctx.fillStyle="#151b20";ctx.fillRect(0,y,W,H-y);for(let j=0;j<13;j++){let yy=y+j*(H-y)/12;ctx.beginPath();for(let x=0;x<=W;x+=12){let v=yy+Math.sin(x*.009+t*.7+j*.8)*5+Math.sin(x*.021-t*.35+j)*2.5;x?ctx.lineTo(x,v):ctx.moveTo(x,v)}ctx.strokeStyle=j%3===0?"#82909222":"#b8c0bd18";ctx.lineWidth=1.4;ctx.stroke();}}
+function ship(t,cx,cy,scale=1,ghost=0){ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);ctx.globalAlpha=ghost;
+ctx.fillStyle="#c5c4bb";ctx.strokeStyle="#eae9e5";ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(-250,12);ctx.lineTo(224,12);ctx.lineTo(183,65);ctx.lineTo(-193,65);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle="#17191b";ctx.fillRect(-35,-8,100,22);ctx.fillRect(125,-4,44,20);
+for(const [x,h,w] of [[-110,185,112],[8,225,137],[115,152,82]]){line(x,-5,x,-h,paper,ghost,4);ctx.beginPath();ctx.moveTo(x,-h+8);ctx.lineTo(x-w/2,-24);ctx.lineTo(x+w/2,-24);ctx.closePath();ctx.fillStyle="#d9d7cf";ctx.globalAlpha=ghost*.86;ctx.fill();ctx.globalAlpha=ghost;line(x,-h+8,x,-24,"#4d5151",ghost,1);}
+line(-170,18,180,18,gold,ghost*.6,1);ctx.restore();}
+function vignette(){const {W,H}=stage;const g=ctx.createRadialGradient(W/2,H/2,H*.12,W/2,H/2,H*.78);g.addColorStop(0,"#0000");g.addColorStop(1,"#000b");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+function caption(s,t){const {W,H,safe}=stage;const a=smoothstep(0,.25,t)*(1-smoothstep(4.1,4.5,t));text(s,W/2,H*.86,stage.isPortrait?29:26,safe.w*.86,{align:"center",alpha:a,color:"#f1eee6",shadowBlur:8,shadowColor:"#000"});}
+function map(t){const {W,H}=stage;ctx.fillStyle="#101010";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#98b7ba55";ctx.lineWidth=2;for(let r=1;r<8;r++){ctx.beginPath();ctx.ellipse(W/2,H*.48,r*W*.06,r*H*.065,0,0,Math.PI*2);ctx.stroke();}ctx.fillStyle="#a9a99e";ctx.beginPath();ctx.ellipse(W*.28,H*.36,W*.12,H*.09,-.4,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(W*.77,H*.61,W*.09,H*.06,.3,0,Math.PI*2);ctx.fill();const px=lerp(W*.76,W*.54,smoothstep(0,6,t));const py=lerp(H*.44,H*.56,smoothstep(0,6,t));ctx.fillStyle=red;ctx.beginPath();ctx.arc(px,py,10+Math.sin(t*2)*3,0,Math.PI*2);ctx.fill();line(W*.76,H*.44,px,py,gold,.8,2);text("NORTH ATLANTIC",W/2,H*.16,stage.isPortrait?31:27,W*.8,{align:"center",color:blue,letterSpacing:4});text("AZORES",W*.77,H*.69,stage.isPortrait?23:19,180,{align:"center",color:paper});text("5 DECEMBER 1872",W/2,H*.82,stage.isPortrait?28:24,W*.8,{align:"center",color:gold});}
+function logbook(t){const {W,H}=stage;ctx.fillStyle="#101010";ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(W/2,H*.51);ctx.rotate(-.025);ctx.fillStyle="#d7d0bd";ctx.shadowColor="#000";ctx.shadowBlur=35;ctx.fillRect(-W*.36,-H*.27,W*.72,H*.54);ctx.shadowBlur=0;ctx.strokeStyle="#857d6c";ctx.strokeRect(-W*.34,-H*.25,W*.68,H*.5);ctx.fillStyle="#222";ctx.font="italic 38px Georgia";ctx.textAlign="center";ctx.fillText("MARY CELESTE",0,-H*.14);ctx.strokeStyle="#928977";for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(-W*.25,-H*.06+i*34);ctx.lineTo(W*.24,-H*.06+i*34);ctx.stroke();}ctx.fillStyle=red;ctx.font="bold 30px Courier New";ctx.fillText("CREW: NOT FOUND",0,H*.14);ctx.restore();}
+function render(t,st){const {W,H,safe}=st;ctx.fillStyle=ink;ctx.fillRect(0,0,W,H);const beat=cuts.findLastIndex(v=>t>=v);const u=t-cuts[beat];const P=st.isPortrait;const cx=W/2,cy=H*.49;
+if(beat===0){sea(t,H*.62);ship(t,cx,H*.61, P?.66:.8,.95);text("THE SHIP THAT RETURNED",cx,H*.14,P?38:34,W*.9,{align:"center",letterSpacing:3});text("WITHOUT ITS CREW",cx,H*.21,P?54:48,W*.92,{align:"center",family:sans,weight:300});}
+if(beat===1){map(u);text("THE MARY CELESTE",cx,H*.27,P?47:40,W*.9,{align:"center",family:sans,weight:300});}
+if(beat===2){sea(t,H*.61);ship(t,cx,H*.59,P?.68:.9,.95);text("STILL AFLOAT",cx,H*.16,P?43:38,W*.9,{align:"center",color:gold});text("CARGO LEFT ON BOARD",cx,H*.24,P?26:22,W*.9,{align:"center",color:blue});}
+if(beat===3){logbook(u);text("TEN PEOPLE",cx,H*.18,P?42:36,W*.9,{align:"center",color:red});text("CAPTAIN • FAMILY • CREW",cx,H*.78,P?25:22,W*.9,{align:"center",color:ink});}
+if(beat===4){sea(t,H*.68);ship(t,cx,H*.65,P?.52:.62,.38);const bx=cx+Math.sin(u)*W*.1,by=H*.57+Math.cos(u)*10;ctx.save();ctx.translate(bx,by);ctx.fillStyle="#c7ad79";ctx.beginPath();ctx.moveTo(-80,0);ctx.lineTo(82,0);ctx.lineTo(56,25);ctx.lineTo(-58,25);ctx.fill();ctx.restore();text("THE MISSING LIFEBOAT",cx,H*.19,P?39:34,W*.9,{align:"center"});}
+if(beat===5){ctx.fillStyle="#101010";ctx.fillRect(0,0,W,H);const theories=[["ALCOHOL VAPORS", "A feared explosion?"],["ROUGH WEATHER","A dangerous decision?"],["NAVIGATIONAL EMERGENCY","A temporary escape?"]];theories.forEach((v,i)=>{const a=smoothstep(i*.65,i*.65+.45,u);const y=H*(.32+i*.17);line(W*.16,y,W*.84,y,"#c7ad7944",a,1);text(v[0],cx,y-15,P?27:24,W*.72,{align:"center",alpha:a,color:gold});text(v[1],cx,y+28,P?24:20,W*.72,{align:"center",alpha:a,color:paper,family:serif,style:"italic"});});}
+if(beat===6){sea(t,H*.66);ship(t,cx,H*.64,P?.62:.75,1-smoothstep(0,9,u)*.7);ctx.fillStyle="#101010";ctx.globalAlpha=smoothstep(1,9,u)*.7;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;text("NO THEORY HAS BEEN PROVEN",cx,H*.25,P?34:30,W*.9,{align:"center",color:paper});}
+if(beat===7){sea(t,H*.68);ship(t,cx,H*.64,P?.54:.66,.24*(1-smoothstep(0,8,u)));text("THE MARY CELESTE",cx,H*.19,P?43:38,W*.9,{align:"center",family:sans,weight:300});text("WHAT HAPPENED OUT THERE?",cx,H*.82,P?34:29,W*.92,{align:"center",color:red,letterSpacing:1});}
+const cap=["A ship drifting alone in the Atlantic.","Discovered near the Azores. December 1872.","The vessel was still capable of sailing.","Ten people had disappeared.","The lifeboat was missing.","Several theories. No proof.","The evidence never gave an answer.","What happened out there?"][beat];caption(cap,u);vignette();}
+stage.start((t,st)=>render(t,st));
+</script></body></html>
