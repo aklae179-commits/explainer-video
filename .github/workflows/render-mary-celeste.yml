@@ -1,0 +1,50 @@
+name: Render Mary Celeste mystery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg chromium-browser chromium
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install Node dependencies
+        run: npm install
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy pillow edge-tts
+      - name: Render 9:16 video
+        env:
+          CHROME_PATH: /usr/bin/chromium
+          EXPLAINER_PYTHON: python
+        run: |
+          mkdir -p out
+          node core/build-film.mjs projects/mary-celeste/index.html --aspect 9:16 --fps 30 --out out/mary-celeste-vertical.mp4 --webp out/mary-celeste-preview.webp --poster out/mary-celeste-poster.webp
+      - name: Upload rendered video and previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: mary-celeste-video
+          path: |
+            out/mary-celeste-vertical.mp4
+            out/mary-celeste-vertical.srt
+            out/mary-celeste-preview.webp
+            out/mary-celeste-poster.webp
+          if-no-files-found: error
+          retention-days: 7
