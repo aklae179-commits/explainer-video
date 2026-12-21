@@ -35,7 +35,6 @@ jobs:
           python -m pip install numpy scipy pillow edge-tts
       - name: Render 9:16 video
         env:
-          CHROME_PATH: /usr/bin/chromium
           EXPLAINER_PYTHON: python
         run: |
           mkdir -p out
