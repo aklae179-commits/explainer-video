@@ -45,6 +45,11 @@ export async function buildCompleteFilm({
     try {
       const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
       const page = await ctx.newPage();
+      page.on("pageerror", (error) => console.error("[browser pageerror]", error.stack || error.message));
+      page.on("console", (message) => {
+        if (message.type() === "error") console.error("[browser console]", message.text());
+      });
+      page.on("requestfailed", (request) => console.error("[browser requestfailed]", request.url(), request.failure()?.errorText || ""));
       const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
       await page.goto(`${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1${extraQ}`, {
         waitUntil: "networkidle",
