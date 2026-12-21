@@ -133,8 +133,8 @@ const cast=[
  {name:"Elsa",x:1.55,z:-3.9,scale:.8,coat:mat("#64785d"),skin:"#edc29e",hair:"#8b5730",hairStyle:"bun",dress:true,apron:true,trim:"#e3c99d",body:.94,head:1.08,faceWidth:1.12,faceHeight:.95,eyeGap:.12,eyeSize:1.06,iris:"#66835c",noseWidth:.055,noseLength:.06,smile:true,freckles:true,browAngle:-.08,apronColor:"#d8c7a4"},
  {name:"Peter",x:-.95,z:-2,scale:.7,coat:ochre,skin:"#a96e53",hair:"#272321",hairStyle:"short",trim:"#ead7b9",body:.88,head:.94,faceWidth:.84,faceHeight:1.18,eyeGap:.1,eyeSize:.84,iris:"#514b3c",browAngle:.3,noseX:.025,noseWidth:.035,noseLength:.12,lip:"#74463e",mouthWidth:.075,sideburns:true},
  {name:"Greta",x:1.05,z:-1.5,scale:.72,coat:mat("#805b51"),skin:"#c98f6d",hair:"#3b2a24",hairStyle:"kerchief",hat:"#c5a77f",dress:true,apron:true,trim:"#d8c39f",body:1.08,head:1.03,faceWidth:1.04,faceHeight:1.05,eyeGap:.125,eyeSize:.9,iris:"#4c625e",browAngle:.18,noseWidth:.05,noseLength:.085,lip:"#80504a",mouthWidth:.08,eyebag:true,apronColor:"#c9b18e"},
- {name:"Hans",x:-1.5,z:3,scale:.68,coat:mat("#59624e"),skin:"#d6a581",hair:"#4a3025",hairStyle:"hood",hat:"#59624e",beard:true,moustache:true,trim:"#d8c39f",body:1.24,head:1.12,faceWidth:1.18,faceHeight:.9,eyeGap:.14,eyeSize:.9,iris:"#6b5842",browWidth:1.5,browSize:1.5,browAngle:-.18,noseWidth:.085,noseLength:.1,lip:"#815349"},
- {name:"Anna",x:1.45,z:3.25,scale:.66,coat:mat("#8b5361"),skin:"#bd805f",hair:"#a66b39",hairStyle:"braid",dress:true,trim:"#e7d6ba",body:.9,head:1.04,faceWidth:.98,faceHeight:1.08,eyeGap:.125,eyeSize:1.14,iris:"#527b8a",browAngle:-.1,noseWidth:.04,noseLength:.07,lip:"#9d5d58",mouthWidth:.1,smile:true,freckles:true,earring:true}
+ {name:"Hans",x:-1.5,z:-3.0,scale:.68,coat:mat("#59624e"),skin:"#d6a581",hair:"#4a3025",hairStyle:"hood",hat:"#59624e",beard:true,moustache:true,trim:"#d8c39f",body:1.24,head:1.12,faceWidth:1.18,faceHeight:.9,eyeGap:.14,eyeSize:.9,iris:"#6b5842",browWidth:1.5,browSize:1.5,browAngle:-.18,noseWidth:.085,noseLength:.1,lip:"#815349"},
+ {name:"Anna",x:1.45,z:-3.6,scale:.66,coat:mat("#8b5361"),skin:"#bd805f",hair:"#a66b39",hairStyle:"braid",dress:true,trim:"#e7d6ba",body:.9,head:1.04,faceWidth:.98,faceHeight:1.08,eyeGap:.125,eyeSize:1.14,iris:"#527b8a",browAngle:-.1,noseWidth:.04,noseLength:.07,lip:"#9d5d58",mouthWidth:.1,smile:true,freckles:true,earring:true}
 ];
 const hero=makePerson(cast[0].x,cast[0].z,cast[0].scale,cast[0].coat,true,cast[0]),crowd=[];
 cast.slice(1).forEach(v=>crowd.push(makePerson(v.x,v.z,v.scale,v.coat,false,v)));
@@ -155,15 +155,16 @@ function animatePerson(p,t,phase,amount=1){
  p.legs[1].rotation.x=-Math.sin(beat)*.72*amount;
 }
 function cameraAt(t){
- let pos,target,fov=46;
- if(t<6){const u=smootherstep(0,6,t);pos=V(-8+u*1.2,6.2,16-u*1.5);target=V(0,2,-2);fov=48}
- else if(t<13){const u=smootherstep(6,13,t);pos=V(-4+u*2,4.2,9-u*1.4);target=V(-.4,2.0,0);fov=38}
- else if(t<20){const u=smootherstep(13,20,t);pos=V(-7+u*3,5.5,14-u*1.2);target=V(0,1.8,-1);fov=47}
- else if(t<27){const u=smootherstep(20,27,t);pos=V(6-u*2,5.2,12-u*1.5);target=V(0,2,-1);fov=43}
- else if(t<34){const u=smootherstep(27,34,t);pos=V(-5+u*3,4.8,13-u*.5);target=V(0,2,-2);fov=45}
- else if(t<41){const u=smootherstep(34,41,t);pos=V(5-u*3,6,12-u*1.2);target=V(0,3,-5);fov=42}
- else if(t<48){const u=smootherstep(41,48,t);pos=V(-3+u*1.5,4.5,10-u*.5);target=V(0,2,0);fov=40}
- else{const u=smootherstep(48,54,t);pos=V(-3+u*2,5.2,12-u*.8);target=V(0,2,-2);fov=44}
+ let pos,target,fov=42;
+ // Keep every shot inside the open street. No side-facade fly-throughs or extreme foreground occlusion.
+ if(t<6){const u=smootherstep(0,6,t);pos=V(-.7+u*.7,8.2,17-u*1.2);target=V(0,1.7,-1.6);fov=48}
+ else if(t<13){const u=smootherstep(6,13,t);pos=V(-1.8+u*1.4,4.1,10.5-u*.8);target=V(-.35,1.75,.2);fov=40}
+ else if(t<20){const u=smootherstep(13,20,t);pos=V(-.8+u*1.3,5.2,12-u*.5);target=V(0,1.65,-1.1);fov=44}
+ else if(t<27){const u=smootherstep(20,27,t);pos=V(1.8-u*1.2,4.8,11-u*.4);target=V(0,1.65,-.8);fov=43}
+ else if(t<34){const u=smootherstep(27,34,t);pos=V(-1.3+u*.8,4.5,11.5-u*.3);target=V(0,1.65,-.8);fov=43}
+ else if(t<41){const u=smootherstep(34,41,t);pos=V(1.4-u*1.8,5.1,12-u*.4);target=V(0,1.8,-1.2);fov=43}
+ else if(t<48){const u=smootherstep(41,48,t);pos=V(-1.2+u*.8,4.1,10.2-u*.2);target=V(-.2,1.8,.1);fov=40}
+ else{const u=smootherstep(48,54,t);pos=V(-.4+u*.8,5.4,12.5-u*.5);target=V(0,1.65,-1);fov=44}
  camera.position.copy(pos);camera.lookAt(target);camera.fov=fov;camera.updateProjectionMatrix()
 }
 function render(t,st){
