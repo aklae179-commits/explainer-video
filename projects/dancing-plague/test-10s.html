@@ -153,6 +153,6 @@ function cameraAt(t){
  else{const u=smootherstep(8.1,10,t);pos=V(-3+u*3,5.8,13-u*.5);target=V(0,2,-3)}
  camera.position.copy(pos);camera.lookAt(target);camera.fov=47;camera.updateProjectionMatrix()
 }
-function render(t,st){if(renderer.domElement.width!==st.W||renderer.domElement.height!==st.H)renderer.setSize(st.W,st.H,false);camera.aspect=st.W/st.H;camera.updateProjectionMatrix();cameraAt(t);animatePerson(hero,t,0,1);crowd.forEach((p,i)=>animatePerson(p,t,i*.73,t>5.2?Math.min(1,(t-5.2)/2):.18));dust.forEach((o,i)=>{o.position.y=1.2+((t*.34+i*.17)%4);o.position.x=Math.sin(t*.3+i)*6});renderer.render(scene,camera);st.ctx.drawImage(renderer.domElement,0,0,st.W,st.H)}
+function render(t,st){if(renderer.domElement.width!==st.W||renderer.domElement.height!==st.H)renderer.setSize(st.W,st.H,false);camera.aspect=st.W/st.H;camera.updateProjectionMatrix();cameraAt(t);animatePerson(hero,t,0,1);crowd.forEach((p,i)=>animatePerson(p,t,i*.73,t>5.2?Math.min(1,(t-5.2)/2):.18));renderer.render(scene,camera);st.ctx.drawImage(renderer.domElement,0,0,st.W,st.H)}
 stage.start((t,st)=>render(t,st));
 </script></body></html>
