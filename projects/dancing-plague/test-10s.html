@@ -30,7 +30,7 @@ function building(x,z,w,h,seed){
  box(b,timber,0,h*.91,0,w*1.06,.17,w*.9);
  for(let j=0;j<4;j++)box(b,timber,0,h*(.18+j*.2),w*.416,w,.075,.09);
  for(let i=0;i<5;i++){let xx=-w*.42+i*w*.21;box(b,timber,xx,h*.52,w*.418,.075,h*.68,.09)}
- const roofG=new THREE.ConeGeometry(w*.76,w*.28,4);const r=mesh(b,roofG,0,0,0);r.position.set(0,h+.11,0);r.rotation.y=PI/4;r.scale.set(1,.8,1);
+ const roofG=new THREE.ConeGeometry(w*.76,w*.28,4);const r=mesh(b,roofG,roof,0,0,0);r.position.set(0,h+.11,0);r.rotation.y=PI/4;r.scale.set(1,.8,1);
  for(let floor=0;floor<3;floor++)for(let col=0;col<3;col++){const xx=(col-1)*w*.27, yy=h*(.28+floor*.2);box(b,dark,xx,yy,w*.424,w*.17,h*.105,.035);box(b,glass,xx,yy,w*.447,w*.125,h*.075,.018);box(b,timber,xx,yy,w*.018,.035,h*.13,.06);box(b,timber,xx,yy,w*.45,w*.18,.025,.05)}
  box(b,dark,0,h*.15,w*.424,w*.2,h*.3,.05);
  for(let i=0;i<8;i++){const xx=(rng()-.5)*w*.8;box(b,timber,xx,h+.15+(rng()*.12),0,.08,.3,.08)}
