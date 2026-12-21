@@ -75,10 +75,7 @@ function makePerson(x,z,scale,coat,hero=false){
  mesh(torso,new THREE.TorusGeometry(.145,.035,8,20),mat("#e0c9a3"),0,.785,0);
  box(torso,mat("#d8c19b"),0,.42,.236,.035,.38,.025);
  mesh(torso,cyl,mat("#49352a"),0,-.08,0,.255,.045,.255);
- mesh(torso,sphere,mat("#c49b5d",.3),0,-.08,.265,.065,.055,.025);
- for(let side of [-1,1]){
-  const cuff=mesh(torso,cyl,mat("#d7c19d"),side*.39,.2,0,.12,.06,.12);cuff.rotation.z=side*.5;
- }
+
  const arms=[],legs=[];
  for(const side of [-1,1]){
   mesh(torso,sphere,coat,side*.275,.61,0,.18,.19,.18);
@@ -92,10 +89,8 @@ function makePerson(x,z,scale,coat,hero=false){
   mesh(leg,new THREE.CapsuleGeometry(.105,.42,6,12),hero?dark:ochre,0,-.27,0);
   const boot=mesh(leg,sphere,black,0,-.55,.12,.15,.085,.25);boot.rotation.x=-.08;
  }
- // Cloth folds and a diagonal sash make the lead dancer's silhouette distinct.
+ // Keep the lead dancer's tunic clean: no loose-looking sash or overlapping chest trim.
  if(hero){
-  const sash=mesh(torso,new THREE.CapsuleGeometry(.045,.72,5,10),mat("#d8b77f"),-.015,.28,.255);sash.rotation.z=-.42;sash.rotation.x=.18;
-  for(let i=0;i<4;i++)mesh(torso,cube,mat("#6e302b"),-.2+i*.13,-.36,.205,.018,.19,.012);
   const shoulder=mesh(torso,sphere,mat("#a95643"),0,.62,-.02,.33,.13,.22);
  }
  return {root,torso,arms,legs,hero};
